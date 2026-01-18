@@ -1,38 +1,57 @@
 import pygame
 from constants import SCREEN_WIDTH, SCREEN_HEIGHT
 from logger import log_state
+from player import Player
 
 def main():
     pygame.init()
 
-    # Create the game window using constants from constants.py
+    updatable = pygame.sprite.Group()
+    drawable = pygame.sprite.Group()
+    
+    # Create the game window using constants
     screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
+    
+    # Clock to limit FPS and calculate delta time
+    clock = pygame.time.Clock()
+    dt = 0
+    
+    Player.containers = (updatable, drawable)
 
-    clock = pygame.time.Clock()   # Creates a clock object
-    dt = 0                        # Delta time (will be updated each frame)
+    # Create the player ship in the center of the screen
+    player = Player(SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2)
     
-    # Game loop control variable
     running = True
-    
     while running:
-        # Log current game state (this is throttled internally by logger.py)
+        # Log current game state (throttled internally)
         log_state()
         
-        # Handle all events (including window close)
+        # Handle events (including window close)
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 running = False
         
-        # Clear the screen with black color
+        
+        updatable.update(dt)
+
+        # Clear the screen with black
         screen.fill("black")
         
-        # Update the display (this makes the black screen visible)
-        pygame.display.flip()
-    
-        dt = clock.tick(60) / 1000   # Limit to 60 FPS, convert ms to seconds
-        # Clean up pygame when the loop exits
-        
+        # Draw the player triangle
+        #player.draw(screen)
 
+        # Draw all drawable objects (will include player)
+        for obj in drawable:
+            obj.draw(screen)
+
+        
+        # Update / refresh the display
+        pygame.display.flip()
+        
+        # Limit to 60 FPS and calculate dt (time since last frame in seconds)
+        dt = clock.tick(60) / 1000
+    
+    # Clean up pygame when the loop exits
     pygame.quit()
 
 if __name__ == "__main__":
