@@ -1,6 +1,6 @@
 import pygame
 import sys
-from constants import SCREEN_WIDTH, SCREEN_HEIGHT
+from constants import SCREEN_WIDTH, SCREEN_HEIGHT, SCORE_SMALL_ASTEROID, SCORE_MEDIUM_ASTEROID, SCORE_LARGE_ASTEROID, ASTEROID_MIN_RADIUS
 from logger import log_state, log_event
 from player import Player
 from asteroidfield import AsteroidField
@@ -10,6 +10,9 @@ from shot import Shot
 
 def main():
     pygame.init()
+    
+    
+
 
     updatable = pygame.sprite.Group()
     drawable = pygame.sprite.Group()
@@ -22,6 +25,8 @@ def main():
     # Clock to limit FPS and calculate delta time
     clock = pygame.time.Clock()
     dt = 0
+    
+    score = 0
     
     Player.containers = (updatable, drawable)
     Asteroid.containers = (asteroids, updatable, drawable)
@@ -58,14 +63,25 @@ def main():
                 if shot.collides_with(asteroid):
                     log_event("asteroid_shot")
                     shot.kill()     # Remove bullet
+                    
+                    # Award score based on asteroid size
+                    if asteroid.radius <= ASTEROID_MIN_RADIUS:
+                        score += SCORE_SMALL_ASTEROID
+                    elif asteroid.radius <= ASTEROID_MIN_RADIUS * 2:
+                        score += SCORE_MEDIUM_ASTEROID
+                    else:
+                        score += SCORE_LARGE_ASTEROID
+                    
                     asteroid.split()
                     break           # Optional: one bullet hits one asteroid
                     
         # Clear the screen with black
         screen.fill("black")
         
-        # Draw the player triangle
-        #player.draw(screen)
+        # Render and draw score
+        font = pygame.font.Font(None, 36)
+        score_text = font.render(f"Score: {score}", True, "white")
+        screen.blit(score_text, (10, 10))  # Top-left corner
 
         # Draw all drawable objects (will include player)
         for obj in drawable:
